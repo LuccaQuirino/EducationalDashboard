@@ -30,29 +30,67 @@ export function EquipmentGuide({ isAdmin, equipmentData, setEquipmentData }: Equ
   const [selectedItem, setSelectedItem] = useState<EquipmentItem | null>(null)
   const [isEditing, setIsEditing] = useState(false)
   const [editingItem, setEditingItem] = useState<EquipmentItem | null>(null)
+  const [isAddingNew, setIsAddingNew] = useState(false)
 
   const handleEdit = () => {
     if (selectedItem) {
       setEditingItem({ ...selectedItem })
       setIsEditing(true)
+      setIsAddingNew(false)
     }
+  }
+
+  const handleAddNew = () => {
+    const newItem: EquipmentItem = {
+      id: `equipment-${Date.now()}`,
+      name: "Nuevo Equipo",
+      shortDescription: "Descripcion breve del equipo",
+      function: "Funcion del equipo en el mostrador de la farmacia.",
+      storage: ["Instruccion de almacenamiento 1"],
+      commonErrors: ["Error comun 1"],
+      suggestions: ["Sugerencia 1"],
+    }
+    setEditingItem(newItem)
+    setSelectedItem(newItem)
+    setIsEditing(true)
+    setIsAddingNew(true)
   }
 
   const handleSave = () => {
     if (editingItem) {
-      const newEquipment = equipmentData.map((item) =>
-        item.id === editingItem.id ? editingItem : item
-      )
-      setEquipmentData(newEquipment)
+      if (isAddingNew) {
+        setEquipmentData([...equipmentData, editingItem])
+      } else {
+        const newEquipment = equipmentData.map((item) =>
+          item.id === editingItem.id ? editingItem : item
+        )
+        setEquipmentData(newEquipment)
+      }
       setSelectedItem(editingItem)
       setIsEditing(false)
       setEditingItem(null)
+      setIsAddingNew(false)
     }
   }
 
   const handleCancel = () => {
+    if (isAddingNew) {
+      setSelectedItem(null)
+    }
     setIsEditing(false)
     setEditingItem(null)
+    setIsAddingNew(false)
+  }
+
+  const handleDelete = () => {
+    if (selectedItem && equipmentData.length > 1) {
+      const newEquipment = equipmentData.filter((item) => item.id !== selectedItem.id)
+      setEquipmentData(newEquipment)
+      setSelectedItem(null)
+      setIsEditing(false)
+      setEditingItem(null)
+      setIsAddingNew(false)
+    }
   }
 
   const handleArrayChange = (field: "storage" | "commonErrors" | "suggestions", index: number, value: string) => {
@@ -100,6 +138,7 @@ export function EquipmentGuide({ isAdmin, equipmentData, setEquipmentData }: Equ
                     setSelectedItem(item)
                     setIsEditing(false)
                     setEditingItem(null)
+                    setIsAddingNew(false)
                   }}
                   className="group flex flex-col items-center gap-4 rounded-xl border border-border bg-card p-6 text-left transition-all hover:border-primary hover:shadow-lg"
                 >
@@ -113,6 +152,20 @@ export function EquipmentGuide({ isAdmin, equipmentData, setEquipmentData }: Equ
                 </button>
               )
             })}
+            {isAdmin && (
+              <button
+                onClick={handleAddNew}
+                className="group flex flex-col items-center justify-center gap-4 rounded-xl border-2 border-dashed border-border bg-card/50 p-6 text-left transition-all hover:border-primary hover:shadow-lg"
+              >
+                <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-accent/10 transition-colors group-hover:bg-accent/20">
+                  <Plus className="h-7 w-7 text-accent" />
+                </div>
+                <div className="text-center">
+                  <h3 className="text-lg font-semibold text-muted-foreground group-hover:text-foreground">Agregar Equipo</h3>
+                  <p className="mt-1 text-sm text-muted-foreground">Crear nueva tarjeta</p>
+                </div>
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -286,6 +339,15 @@ export function EquipmentGuide({ isAdmin, equipmentData, setEquipmentData }: Equ
                       <X className="h-4 w-4" />
                       Cancelar
                     </button>
+                    {!isAddingNew && equipmentData.length > 1 && (
+                      <button
+                        onClick={handleDelete}
+                        className="flex items-center gap-2 rounded-lg bg-destructive px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-destructive/80"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                        Eliminar
+                      </button>
+                    )}
                     <button
                       onClick={handleSave}
                       className="flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-foreground transition-colors hover:bg-accent/80"

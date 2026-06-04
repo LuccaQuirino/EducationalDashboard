@@ -106,15 +106,24 @@ export function Slides({ currentSlide, setCurrentSlide, isAdmin, slidesData, set
           <div className="absolute -bottom-20 -right-20 h-64 w-64 rounded-full bg-accent/10 blur-3xl" />
 
           <div className="relative z-10 w-full max-w-3xl text-center">
-            {/* Admin edit button */}
+            {/* Admin buttons */}
             {isAdmin && !isEditing && (
-              <button
-                onClick={handleEdit}
-                className="absolute -top-4 right-0 flex items-center gap-2 rounded-lg bg-accent px-3 py-2 text-xs font-medium text-accent-foreground shadow-lg transition-all hover:bg-accent/80"
-              >
-                <Pencil className="h-4 w-4" />
-                Editar
-              </button>
+              <div className="absolute -top-4 right-0 flex items-center gap-2">
+                <button
+                  onClick={handleAddSlide}
+                  className="flex items-center gap-2 rounded-lg bg-primary px-3 py-2 text-xs font-medium text-primary-foreground shadow-lg transition-all hover:bg-primary/80"
+                >
+                  <Plus className="h-4 w-4" />
+                  Nueva Diapositiva
+                </button>
+                <button
+                  onClick={handleEdit}
+                  className="flex items-center gap-2 rounded-lg bg-accent px-3 py-2 text-xs font-medium text-accent-foreground shadow-lg transition-all hover:bg-accent/80"
+                >
+                  <Pencil className="h-4 w-4" />
+                  Editar
+                </button>
+              </div>
             )}
 
             {/* Icon */}
@@ -208,7 +217,7 @@ export function Slides({ currentSlide, setCurrentSlide, isAdmin, slidesData, set
             <span className="hidden sm:inline">Anterior</span>
           </button>
 
-          <div className="flex gap-2">
+<div className="flex gap-2">
             {slidesData.map((_, index) => (
               <button
                 key={index}
@@ -220,15 +229,6 @@ export function Slides({ currentSlide, setCurrentSlide, isAdmin, slidesData, set
                 }`}
               />
             ))}
-            {isAdmin && (
-              <button
-                onClick={handleAddSlide}
-                className="flex h-6 w-6 items-center justify-center rounded-full bg-accent text-accent-foreground transition-colors hover:bg-accent/80"
-                title="Agregar diapositiva"
-              >
-                <Plus className="h-4 w-4" />
-              </button>
-            )}
           </div>
 
           <button
@@ -249,15 +249,24 @@ export function Slides({ currentSlide, setCurrentSlide, isAdmin, slidesData, set
     <div className="flex h-full flex-col">
       <div className="flex flex-1 flex-col items-center justify-center px-4 py-8 sm:px-8">
         <div className="relative w-full max-w-3xl">
-          {/* Admin edit button */}
+          {/* Admin buttons */}
           {isAdmin && !isEditing && (
-            <button
-              onClick={handleEdit}
-              className="absolute -top-2 right-0 flex items-center gap-2 rounded-lg bg-accent px-3 py-2 text-xs font-medium text-accent-foreground shadow-lg transition-all hover:bg-accent/80"
-            >
-              <Pencil className="h-4 w-4" />
-              Editar
-            </button>
+            <div className="absolute -top-2 right-0 flex items-center gap-2">
+              <button
+                onClick={handleAddSlide}
+                className="flex items-center gap-2 rounded-lg bg-primary px-3 py-2 text-xs font-medium text-primary-foreground shadow-lg transition-all hover:bg-primary/80"
+              >
+                <Plus className="h-4 w-4" />
+                Nueva Diapositiva
+              </button>
+              <button
+                onClick={handleEdit}
+                className="flex items-center gap-2 rounded-lg bg-accent px-3 py-2 text-xs font-medium text-accent-foreground shadow-lg transition-all hover:bg-accent/80"
+              >
+                <Pencil className="h-4 w-4" />
+                Editar
+              </button>
+            </div>
           )}
 
           {/* Icon */}
@@ -381,15 +390,6 @@ export function Slides({ currentSlide, setCurrentSlide, isAdmin, slidesData, set
                 }`}
               />
             ))}
-            {isAdmin && (
-              <button
-                onClick={handleAddSlide}
-                className="flex h-6 w-6 items-center justify-center rounded-full bg-accent text-accent-foreground transition-colors hover:bg-accent/80"
-                title="Agregar diapositiva"
-              >
-                <Plus className="h-4 w-4" />
-              </button>
-            )}
           </div>
 
         <button

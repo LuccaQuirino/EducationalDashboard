@@ -26,6 +26,7 @@ export function Quiz({ isAdmin, questionsData, setQuestionsData }: QuizProps) {
   const [isFinished, setIsFinished] = useState(false)
   const [isEditing, setIsEditing] = useState(false)
   const [editingQuestion, setEditingQuestion] = useState<QuestionData | null>(null)
+  const [isAddingNew, setIsAddingNew] = useState(false)
 
   const handleAnswer = (answerIndex: number) => {
     if (answeredQuestions.has(currentQuestion) || isEditing) return
@@ -58,26 +59,73 @@ export function Quiz({ isAdmin, questionsData, setQuestionsData }: QuizProps) {
     setIsFinished(false)
     setIsEditing(false)
     setEditingQuestion(null)
+    setIsAddingNew(false)
   }
 
   const handleEdit = () => {
     setEditingQuestion({ ...questionsData[currentQuestion] })
     setIsEditing(true)
+    setIsAddingNew(false)
+  }
+
+  const handleAddNewQuestion = () => {
+    const newQuestion: QuestionData = {
+      id: Date.now(),
+      question: "Nueva pregunta?",
+      options: ["Opcion A", "Opcion B", "Opcion C", "Opcion D"],
+      correctAnswer: 0,
+      explanation: "Explicacion de la respuesta correcta.",
+    }
+    setQuestionsData([...questionsData, newQuestion])
+    setCurrentQuestion(questionsData.length)
+    setSelectedAnswer(null)
+    setShowResult(false)
+    setEditingQuestion(newQuestion)
+    setIsEditing(true)
+    setIsAddingNew(true)
   }
 
   const handleSave = () => {
     if (editingQuestion) {
       const newQuestions = [...questionsData]
-      newQuestions[currentQuestion] = editingQuestion
+      if (isAddingNew) {
+        newQuestions[questionsData.length - 1] = editingQuestion
+      } else {
+        newQuestions[currentQuestion] = editingQuestion
+      }
       setQuestionsData(newQuestions)
       setIsEditing(false)
       setEditingQuestion(null)
+      setIsAddingNew(false)
     }
   }
 
   const handleCancel = () => {
+    if (isAddingNew) {
+      // Remove the newly added question
+      const newQuestions = questionsData.slice(0, -1)
+      setQuestionsData(newQuestions)
+      setCurrentQuestion(Math.max(0, newQuestions.length - 1))
+    }
     setIsEditing(false)
     setEditingQuestion(null)
+    setIsAddingNew(false)
+  }
+
+  const handleDeleteQuestion = () => {
+    if (questionsData.length > 1) {
+      const newQuestions = questionsData.filter((_, index) => index !== currentQuestion)
+      setQuestionsData(newQuestions)
+      if (currentQuestion >= newQuestions.length) {
+        setCurrentQuestion(newQuestions.length - 1)
+      }
+      setIsEditing(false)
+      setEditingQuestion(null)
+      setIsAddingNew(false)
+      setSelectedAnswer(null)
+      setShowResult(false)
+      setAnsweredQuestions(new Set([...answeredQuestions].filter(q => q !== currentQuestion)))
+    }
   }
 
   const handleOptionChange = (index: number, value: string) => {
@@ -187,20 +235,30 @@ export function Quiz({ isAdmin, questionsData, setQuestionsData }: QuizProps) {
             </div>
           </div>
 
-          {/* Question */}
-          <div className="relative mb-8 rounded-xl bg-card p-6 shadow-sm">
-            {isAdmin && !isEditing && (
+          {/* Admin buttons */}
+          {isAdmin && !isEditing && (
+            <div className="mb-4 flex items-center gap-2">
+              <button
+                onClick={handleAddNewQuestion}
+                className="flex items-center gap-2 rounded-lg bg-primary px-3 py-2 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/80"
+              >
+                <Plus className="h-4 w-4" />
+                Nueva Pregunta
+              </button>
               <button
                 onClick={handleEdit}
-                className="absolute right-4 top-4 flex items-center gap-2 rounded-lg bg-accent px-3 py-2 text-xs font-medium text-accent-foreground transition-colors hover:bg-accent/80"
+                className="flex items-center gap-2 rounded-lg bg-accent px-3 py-2 text-xs font-medium text-accent-foreground transition-colors hover:bg-accent/80"
               >
                 <Pencil className="h-4 w-4" />
                 Editar
               </button>
-            )}
+            </div>
+          )}
 
+          {/* Question */}
+          <div className="mb-8 rounded-xl bg-card p-6 shadow-sm">
             {isEditing && editingQuestion ? (
-              <div className="space-y-4 pr-16">
+              <div className="space-y-4">
                 <textarea
                   value={editingQuestion.question}
                   onChange={(e) => setEditingQuestion({ ...editingQuestion, question: e.target.value })}
@@ -209,7 +267,7 @@ export function Quiz({ isAdmin, questionsData, setQuestionsData }: QuizProps) {
                 />
               </div>
             ) : (
-              <h3 className="pr-16 text-lg font-semibold text-foreground sm:text-xl">{question.question}</h3>
+              <h3 className="text-lg font-semibold text-foreground sm:text-xl">{question.question}</h3>
             )}
           </div>
 
@@ -279,6 +337,15 @@ export function Quiz({ isAdmin, questionsData, setQuestionsData }: QuizProps) {
                     <X className="h-4 w-4" />
                     Cancelar
                   </button>
+                  {!isAddingNew && questionsData.length > 1 && (
+                    <button
+                      onClick={handleDeleteQuestion}
+                      className="flex items-center gap-2 rounded-lg bg-destructive px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-destructive/80"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                      Eliminar
+                    </button>
+                  )}
                   <button
                     onClick={handleSave}
                     className="flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-foreground transition-colors hover:bg-accent/80"
